@@ -20,6 +20,7 @@ Live page: https://lostbeard.github.io/webgl-d3d11-tf-miscompile/ (needs WebGL2;
 | same, ANGLE Direct3D 11 WARP | interleaved | 8 of 8 right | 8 of 8 right |
 | NVIDIA RTX 4070, Firefox 160, Windows 11 (Firefox's own ANGLE on Direct3D 11; it reports a generic "GTX 980" renderer string for privacy) | interleaved | 8 of 8 right | **1 of 8 right** |
 | Intel HD Graphics 620, Chrome 158, Windows 10, ANGLE Direct3D 11 | interleaved | 8 of 8 right | 8 of 8 right |
+| AMD Radeon RX 590 (Polaris), Chrome 158, Windows, ANGLE Direct3D 11 | interleaved | 8 of 8 right | 8 of 8 right |
 | Google Pixel 11 (Imagination PowerVR C-Series CXTP-48-1536), Chrome on Android, ANGLE on Vulkan 1.4.317 (OpenGL ES 3.2), BrowserStack real device | interleaved | 8 of 8 right | 8 of 8 right |
 | Apple M6, Chrome 158 on macOS, ANGLE on Metal (BrowserStack real device) | interleaved | 8 of 8 right | 8 of 8 right |
 
@@ -43,8 +44,8 @@ So the wrong value appears after ANGLE's translation, on the hardware driver's s
 compiling the shader bytecode (or an ANGLE workaround applied only on NVIDIA, though Firefox's ANGLE build gives the same
 wrong result; the HLSL was compared on NVIDIA only).
 Same on a second NVIDIA generation (RTX 2060, Turing) and in Firefox (its own ANGLE build) on the RTX 4070; right on
-Intel's Direct3D 11 driver (HD Graphics 620), on WARP, on Android (PowerVR, Vulkan) and on macOS (Apple M6, Metal).
-Not yet tried on AMD.
+AMD's and Intel's Direct3D 11 drivers (RX 590, HD Graphics 620), on WARP, on Android (PowerVR, Vulkan) and on macOS
+(Apple M6, Metal).
 
 ## What it does
 
