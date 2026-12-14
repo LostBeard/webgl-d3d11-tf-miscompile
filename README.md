@@ -1,0 +1,56 @@
+# webgl-d3d11-tf-miscompile
+
+A WebGL2 vertex shader captured with transform feedback (`INTERLEAVED_ATTRIBS`) gives a wrong value in one output,
+`atan2(y, x)`, when the same shader also computes an unrelated `log` of its input. The two shaders here differ in exactly
+three lines (the three log calls are replaced by `0.0`); the atan2 code is byte-identical in both. Wrong on Chrome's
+default Windows backend (ANGLE on Direct3D 11), right on ANGLE's OpenGL backend. No SpawnDev code runs on the page: plain
+WebGL2 and two GLSL files.
+
+Live page: https://lostbeard.github.io/webgl-d3d11-tf-miscompile/ (needs WebGL2; run it in Chrome on Windows).
+
+## Results
+
+| GPU / browser / ANGLE backend | Capture | atan2 without the log | atan2 with the log |
+|---|---|---|---|
+| NVIDIA RTX 4070, Chrome 159, Windows 11, ANGLE Direct3D 11 (default) | interleaved | 8 of 8 right | **1 of 8 right** (7 are 0) |
+| same, ANGLE Direct3D 11 | separate, 2 outputs (`?mode=separate`) | 8 of 8 right | 8 of 8 right |
+| same, ANGLE OpenGL 4.5 (`--use-angle=gl`) | interleaved | 8 of 8 right | 8 of 8 right |
+
+With ANGLE's Vulkan backend (`--use-angle=vulkan`) these shaders did not compile at all (`getShaderInfoLog` returned
+null after about two minutes); a separate problem.
+
+## What it does
+
+`index.html` compiles each vertex shader with a trivial fragment shader, captures the vertex outputs with transform
+feedback, draws 8 points with the rasterizer discarded, and compares the captured `tf_out_3_s1` (`atan2(y, x)` of two
+inputs read with `texelFetch` from `R32F` textures) with `Math.atan2`.
+
+The interleaved capture is 11 varyings: five `highp float` outputs (`tf_out_3_s0` .. `s4`), five `flat highp int`
+outputs (`tf_base_3_g0` .. `g4`) and one `flat highp int` mask (`tf_mask_3_w0`). Outputs: `s0` = `pow(y, x)`,
+`s1` = `atan2(y, x)`, `s2` .. `s4` = `log(x)`, `log2(x)`, `log10(x)` (with_log) or `0.0` (without_log).
+
+The three changed lines in `main`, `with_log.vert.glsl` -> `without_log.vert.glsl`:
+
+```
+-    v_17 = float(_f32_log(v_4));
++    v_17 = 0.0;
+-    v_22 = float(_f32_log2(v_4));
++    v_22 = 0.0;
+-    v_27 = float(_f32_log10(v_4));
++    v_27 = 0.0;
+```
+
+Any one of the three log calls is enough: removing two of them still gives the wrong atan2; removing all three fixes it.
+The order in which the programs run in a context does not matter. A 1,011-line extract (the atan2 function, the log
+helpers and what they call, with a two-output main) was right, so the trigger needs more of the shader than those
+functions; not reduced further. These are the shaders as SpawnDev.ILGPU 5.4.75 (pre-release) generated them from C#
+(`MathF.Pow`, `MathF.Atan2`, `MathF.Log*` in one kernel), unmodified apart from the three lines.
+
+## Files
+
+- `index.html`: the page.
+- `with_log.vert.glsl`: the shader that gives the wrong atan2 on Direct3D 11.
+- `without_log.vert.glsl`: the same shader with the three log calls replaced by `0.0`.
+
+Found 2026-12-13 while making SpawnDev.ILGPU's WebGL math accurate; until this is fixed, SpawnDev.ILGPU keeps the
+browser's own `pow` / `atan2` on WebGL (marked as a workaround that points here).
