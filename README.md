@@ -20,7 +20,7 @@ Live page: https://lostbeard.github.io/webgl-d3d11-tf-miscompile/ (needs WebGL2;
 | same, ANGLE Direct3D 11 WARP | interleaved | 8 of 8 right | 8 of 8 right |
 | NVIDIA RTX 4070, Firefox 160, Windows 11 (Firefox's own ANGLE on Direct3D 11; it reports a generic "GTX 980" renderer string for privacy) | interleaved | 8 of 8 right | **1 of 8 right** |
 | Intel HD Graphics 620, Chrome 158, Windows 10, ANGLE Direct3D 11 | interleaved | 8 of 8 right | 8 of 8 right |
-| Google Pixel 11 (Imagination PowerVR C-Series CXTP-48-1536), Chrome on Android, ANGLE on Vulkan 1.4.317 (BrowserStack real device) | interleaved | 8 of 8 right | 8 of 8 right |
+| Google Pixel 11 (Imagination PowerVR C-Series CXTP-48-1536), Chrome on Android, ANGLE on Vulkan 1.4.317 (OpenGL ES 3.2), BrowserStack real device | interleaved | 8 of 8 right | 8 of 8 right |
 
 RTX 4070 rows: driver 621.14, Chrome 159.0.8154.59, Windows 11 build 26200.
 
