@@ -11,6 +11,7 @@ Live page: https://lostbeard.github.io/webgl-d3d11-tf-miscompile/ (needs WebGL2;
 ## Reports
 
 - NVIDIA: bug 7244104 (https://developer.nvidia.com/bugs/7244104), filed 2026-12-14.
+- Chromium: https://issues.chromium.org/issues/596544067 (Blink>WebGL), filed 2026-12-14, for an ANGLE driver workaround.
 
 ## Results
 
