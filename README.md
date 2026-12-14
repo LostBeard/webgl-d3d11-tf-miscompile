@@ -18,6 +18,8 @@ Live page: https://lostbeard.github.io/webgl-d3d11-tf-miscompile/ (needs WebGL2;
 | same, ANGLE Direct3D 11 WARP (`--use-angle=d3d11-warp`, Microsoft Basic Render Driver) | interleaved | 8 of 8 right | 8 of 8 right |
 | NVIDIA RTX 2060 (Turing), driver 621.47, Chrome 158.0.8127.109, Windows 10 19045, ANGLE Direct3D 11 | interleaved | 8 of 8 right | **1 of 8 right** |
 | same, ANGLE Direct3D 11 WARP | interleaved | 8 of 8 right | 8 of 8 right |
+| NVIDIA RTX 4070, Firefox, Windows 11 (Firefox's own ANGLE on Direct3D 11) | interleaved | 8 of 8 right | **1 of 8 right** |
+| Intel HD Graphics 620, Chrome 158, Windows 10, ANGLE Direct3D 11 | interleaved | 8 of 8 right | 8 of 8 right |
 
 RTX 4070 rows: driver 621.14, Chrome 159.0.8154.59, Windows 11 build 26200.
 
@@ -36,8 +38,10 @@ null after about two minutes); a separate problem.
   GPU gives 7 of 8 wrong.
 
 So the wrong value appears after ANGLE's translation, on the hardware driver's side: NVIDIA's Direct3D 11 driver
-compiling the shader bytecode (or an ANGLE workaround applied only on NVIDIA; the HLSL was compared on NVIDIA only).
-Same on a second NVIDIA generation (RTX 2060, Turing; table above). Not yet tried on AMD or Intel GPUs.
+compiling the shader bytecode (or an ANGLE workaround applied only on NVIDIA, though Firefox's ANGLE build gives the same
+wrong result; the HLSL was compared on NVIDIA only).
+Same on a second NVIDIA generation (RTX 2060, Turing) and in Firefox (its own ANGLE build) on the RTX 4070; right on
+Intel's Direct3D 11 driver (HD Graphics 620) and on WARP. Not yet tried on AMD.
 
 ## What it does
 
