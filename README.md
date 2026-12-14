@@ -15,6 +15,11 @@ Live page: https://lostbeard.github.io/webgl-d3d11-tf-miscompile/ (needs WebGL2;
 | NVIDIA RTX 4070, Chrome 159, Windows 11, ANGLE Direct3D 11 (default) | interleaved | 8 of 8 right | **1 of 8 right** (7 are 0) |
 | same, ANGLE Direct3D 11 | separate, 2 outputs (`?mode=separate`) | 8 of 8 right | 8 of 8 right |
 | same, ANGLE OpenGL 4.5 (`--use-angle=gl`) | interleaved | 8 of 8 right | 8 of 8 right |
+| same, ANGLE Direct3D 11 WARP (`--use-angle=d3d11-warp`, Microsoft Basic Render Driver) | interleaved | 8 of 8 right | 8 of 8 right |
+| NVIDIA RTX 2060 (Turing), driver 621.47, Chrome 158.0.8127.109, Windows 10 19045, ANGLE Direct3D 11 | interleaved | 8 of 8 right | **1 of 8 right** |
+| same, ANGLE Direct3D 11 WARP | interleaved | 8 of 8 right | 8 of 8 right |
+
+RTX 4070 rows: driver 621.14, Chrome 159.0.8154.59, Windows 11 build 26200.
 
 With ANGLE's Vulkan backend (`--use-angle=vulkan`) these shaders did not compile at all (`getShaderInfoLog` returned
 null after about two minutes); a separate problem.
@@ -32,7 +37,7 @@ null after about two minutes); a separate problem.
 
 So the wrong value appears after ANGLE's translation, on the hardware driver's side: NVIDIA's Direct3D 11 driver
 compiling the shader bytecode (or an ANGLE workaround applied only on NVIDIA; the HLSL was compared on NVIDIA only).
-Not yet tried on AMD or Intel GPUs.
+Same on a second NVIDIA generation (RTX 2060, Turing; table above). Not yet tried on AMD or Intel GPUs.
 
 ## What it does
 
