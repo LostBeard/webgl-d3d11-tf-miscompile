@@ -8,6 +8,10 @@ WebGL2 and two GLSL files.
 
 Live page: https://lostbeard.github.io/webgl-d3d11-tf-miscompile/ (needs WebGL2; run it in Chrome on Windows).
 
+## Reports
+
+- NVIDIA: bug 7244104 (https://developer.nvidia.com/bugs/7244104), filed 2026-12-14.
+
 ## Results
 
 | GPU / browser / ANGLE backend | Capture | atan2 without the log | atan2 with the log |
