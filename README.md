@@ -19,6 +19,21 @@ Live page: https://lostbeard.github.io/webgl-d3d11-tf-miscompile/ (needs WebGL2;
 With ANGLE's Vulkan backend (`--use-angle=vulkan`) these shaders did not compile at all (`getShaderInfoLog` returned
 null after about two minutes); a separate problem.
 
+## Where it goes wrong
+
+- **ANGLE's HLSL is faithful.** `WEBGL_debug_shaders.getTranslatedShaderSource` for the two shaders (Chrome 159, D3D11,
+  RTX 4070): the translated HLSL differs only by the added log functions and the same three lines in `main`
+  (`= float_ctor(f__f32_log(...))` against `= 0.0`). The translated atan2 function (1,105 HLSL lines) is identical in
+  both once ANGLE's numbered temporaries (`sNNNN`) are normalized. The varyings, and so the stream-out declaration ANGLE
+  builds at link time, are the same for both programs.
+- **WARP is right.** The same page in Chrome with `--use-angle=d3d11-warp` (Microsoft Basic Render Driver, the same
+  Direct3D 11 path in software) gives the right atan2 for all 8 inputs with the log; `--use-angle=d3d11` on the NVIDIA
+  GPU gives 7 of 8 wrong.
+
+So the wrong value appears after ANGLE's translation, on the hardware driver's side: NVIDIA's Direct3D 11 driver
+compiling the shader bytecode (or an ANGLE workaround applied only on NVIDIA; the HLSL was compared on NVIDIA only).
+Not yet tried on AMD or Intel GPUs.
+
 ## What it does
 
 `index.html` compiles each vertex shader with a trivial fragment shader, captures the vertex outputs with transform
