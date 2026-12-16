@@ -50,7 +50,7 @@ null after about two minutes); a separate problem.
   Direct3D 11 path in software) gives the right atan2 for all 8 inputs with the log; `--use-angle=d3d11` on the NVIDIA
   GPU gives 7 of 8 wrong.
 
-**The wrong atan2 is another variable of the shader.** On the RTX 2060 (Firefox 162) the captured `tf_out_3_s1` holds
+**The wrong atan2 is another variable of the shader.** On the RTX 2060 (the same values in Firefox 162 and Chrome) the captured `tf_out_3_s1` holds
 `v_382` of `fn_Pow_0_0`: the magnitude of `pow(y, x)` just before its sign is applied (the same shader writes the signed
 result to `tf_out_3_s0`). Where `fn_Pow_0_0` returns early for a special case, `v_382` was never written, and the output
 holds garbage. All 8 inputs fit, so the output and that variable appear to share a register:
