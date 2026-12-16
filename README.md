@@ -26,6 +26,7 @@ Live page: https://lostbeard.github.io/webgl-d3d11-tf-miscompile/ (needs WebGL2;
 | NVIDIA RTX 2060 (Turing), driver 621.47, Chrome 158.0.8127.109, Windows 10 19045, ANGLE Direct3D 11 | interleaved | 8 of 8 right | **1 of 8 right** |
 | same, ANGLE Direct3D 11 WARP | interleaved | 8 of 8 right | 8 of 8 right |
 | NVIDIA RTX 4070, Firefox 160 and 162, Windows 11 (Firefox's own ANGLE on Direct3D 11; it reports a generic "GTX 980" renderer string for privacy) | interleaved | 8 of 8 right | **1 of 8 right** |
+| NVIDIA RTX 2060 (Turing), Firefox 162, Windows 10, ANGLE Direct3D 11 | interleaved | 8 of 8 right | **1 of 8 right** |
 | NVIDIA GeForce 940MX (Maxwell), driver 430.63, Firefox 162, Windows 10, ANGLE Direct3D 11 | interleaved | 8 of 8 right | 8 of 8 right |
 | Intel HD Graphics 620, Chrome 158, Windows 10, ANGLE Direct3D 11 | interleaved | 8 of 8 right | 8 of 8 right |
 | Intel HD Graphics 620, Firefox 161, Windows 10, ANGLE Direct3D 11 | interleaved | 8 of 8 right | 8 of 8 right |
@@ -48,6 +49,22 @@ null after about two minutes); a separate problem.
 - **WARP is right.** The same page in Chrome with `--use-angle=d3d11-warp` (Microsoft Basic Render Driver, the same
   Direct3D 11 path in software) gives the right atan2 for all 8 inputs with the log; `--use-angle=d3d11` on the NVIDIA
   GPU gives 7 of 8 wrong.
+
+**The wrong atan2 is another variable of the shader.** On the RTX 2060 (Firefox 162) the captured `tf_out_3_s1` holds
+`v_382` of `fn_Pow_0_0`: the magnitude of `pow(y, x)` just before its sign is applied (the same shader writes the signed
+result to `tf_out_3_s0`). Where `fn_Pow_0_0` returns early for a special case, `v_382` was never written, and the output
+holds garbage. All 8 inputs fit, so the output and that variable appear to share a register:
+
+| y | x | right atan2 | captured with the log | abs(pow(y, x)) | `fn_Pow_0_0` |
+|---|---|---|---|---|---|
+| -1 | 1 | -0.7853982 | 1 | 1 (pow is -1) | computes `v_382` |
+| 2 | 2 | 0.7853982 | 4 | 4 | computes `v_382` |
+| 0.5 | 2 | 0.2449787 | 0.25 | 0.25 | computes `v_382` |
+| 3 | -1 | 1.8925469 | 0.33333334 | 0.33333334 | computes `v_382` |
+| 1 | 1 | 0.7853982 | NaN | | returns early (base 1) |
+| 1 | 0.5 | 1.1071488 | NaN | | returns early (base 1) |
+| 8.938 | 0 | 1.5707964 | 0 | | returns early (exponent 0) |
+| 0 | 1 | 0 | 1.4e-45 | | returns early (base 0) |
 
 **Not every NVIDIA GPU is affected.** A GeForce 940MX with driver 430.63 is right; whether that is the older chip
 or the older driver is not known yet.
